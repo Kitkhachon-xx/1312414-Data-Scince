@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Barrel — Dashboard ข้อมูลร้านเหล้า (Think–Pair–Share)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #f6f1e9; --card: #ffffff; --text: #2b2620; --muted: #7a6f62; --border: #e6dfd3;
+    --good: #006300; --warn: #734500; --bad: #8e2626;
+    --c0: #d97757; --c1: #3d3929; --c2: #c2b280; --grid: #ece6dc; --axis: #cfc6b8;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--text);
+    font-family: "Kanit", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; font-weight: 300; line-height: 1.5; }
+  b, strong { font-weight: 500; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px 48px; display: flex; flex-direction: column; gap: 28px; }
+  h1 { font-weight: 500; font-size: 34px; margin: 0; }
+  .sub { color: var(--muted); margin: 4px 0 0; }
+  .takeaway { font-size: 20px; margin: 14px 0 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .tps { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; min-width: 0; }
+  .kpi-label { color: var(--muted); font-size: 13px; }
+  .kpi-value { font-weight: 500; font-size: 32px; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0; }
+  .for { color: var(--muted); font-size: 13px; margin: 4px 0 10px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .chart { position: relative; min-height: 260px; }
+  .chart svg { display: block; width: 100%; }
+  .chart text { fill: var(--muted); font-size: 12px; font-family: inherit; }
+  .chart text.val { fill: var(--text); }
+  .tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--border);
+    box-shadow: 0 4px 14px rgba(43,38,32,.12); border-radius: 8px; padding: 6px 10px; font-size: 13px;
+    white-space: nowrap; opacity: 0; transition: opacity .1s; z-index: 2; }
+  .tip div:first-child { font-weight: 600; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  .num { text-align: right; }
+  .bad { color: var(--bad); } .warn { color: var(--warn); } .ok { color: var(--good); }
+  .pill { font-size: 13px; font-weight: 600; }
+  .step { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+  .tps ul { margin: 10px 0 0; padding-left: 1.2em; }
+  .tps li { margin-bottom: 6px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  @media print { body { background: #fff; } .card { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>The Barrel — Dashboard ข้อมูลร้านเหล้า</h1>
+    <p class="sub">กิจกรรม Think–Pair–Share · Week 1 · 1312414 Data Science · ข้อมูลทั้งหมดเป็นข้อมูลสมมติ (mockup) 1 สัปดาห์</p>
+    <p class="takeaway">ศุกร์–เสาร์ทำยอดขาย <b id="t-share">—</b> ของทั้งสัปดาห์ และช่วงที่ลูกค้าแน่นที่สุดคือ <b id="t-peak">—</b> น.
+      ร้านจึงควรเพิ่มพนักงานและสต็อกช่วงสุดสัปดาห์</p>
+  </header>
+
+  <section class="kpis">
+    <div class="card"><div class="kpi-label">ยอดขายรวม · 7 วัน</div><div class="kpi-value" id="k-sales">—</div></div>
+    <div class="card"><div class="kpi-label">ลูกค้ารวม · 7 วัน</div><div class="kpi-value" id="k-cust">—</div></div>
+    <div class="card"><div class="kpi-label">ยอดใช้จ่ายเฉลี่ยต่อคน</div><div class="kpi-value" id="k-head">—</div></div>
+    <div class="card"><div class="kpi-label">สินค้าที่ต้องสั่งด่วน</div><div class="kpi-value bad" id="k-reorder">—</div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>ยอดขายรายวัน: วันที่มีกิจกรรมขายได้มากกว่า</h2>
+      <p class="for">สำหรับเจ้าของร้าน · ใช้ตัดสินใจเรื่องกิจกรรมและโปรโมชัน</p>
+      <div class="legend"><span><i class="sw" style="background:var(--c0)"></i>วันปกติ</span><span><i class="sw" style="background:var(--c1)"></i>วันที่มีกิจกรรม (ดนตรีสด / เปิดบอล)</span></div>
+      <div class="chart" id="daily"></div>
+    </div>
+    <div class="card">
+      <h2>ลูกค้าในร้านรายชั่วโมง: สุดสัปดาห์แน่นช่วง 20:00–21:00</h2>
+      <p class="for">สำหรับผู้จัดการร้าน · ใช้จัดกะพนักงานและรับจองโต๊ะ</p>
+      <div class="legend"><span><i class="sw" style="background:var(--c0)"></i>วันธรรมดา (จ.–พฤ.)</span><span><i class="sw" style="background:var(--c1)"></i>สุดสัปดาห์ (ศ.–ส.)</span></div>
+      <div class="chart" id="hourly"></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>เมนูขายดี: ยอดขายและ % กำไรขั้นต้น</h2>
+      <p class="for">สำหรับเจ้าของร้านและบาร์เทนเดอร์ · ใช้ปรับเมนูและราคา</p>
+      <div class="legend"><span><i class="sw" style="background:var(--c0)"></i>เครื่องดื่ม</span><span><i class="sw" style="background:var(--c2)"></i>อาหาร</span></div>
+      <div class="chart" id="menu"></div>
+    </div>
+    <div class="card">
+      <h2>สต็อกคงเหลือ: ต้องสั่งอะไรบ้าง</h2>
+      <p class="for">สำหรับผู้จัดการร้าน · ใช้สั่งของทุกสัปดาห์ (สั่งด่วน = คงเหลือต่ำกว่าจุดสั่งซื้อ)</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>สินค้า</th><th>หน่วย</th><th class="num">คงเหลือ</th><th class="num">ใช้/สัปดาห์</th><th class="num">จุดสั่งซื้อ</th><th>สถานะ</th></tr></thead>
+          <tbody id="stock"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>สรุป Think–Pair–Share</h2>
+    <p class="for">องค์กรที่เลือก: ร้านเหล้า/บาร์ขนาดกลาง 20 โต๊ะ เปิด 17:00–24:00 ใช้ระบบ POS และรับจองโต๊ะผ่าน LINE OA</p>
+    <div class="tps">
+      <div class="card">
+        <div class="step">คำถามที่ 1</div>
+        <h2>ร้านต้องตัดสินใจอะไรบ่อย ๆ</h2>
+        <ul>
+          <li><b>สั่งสต็อก</b> (ทุกสัปดาห์): เบียร์ เหล้า มิกเซอร์ น้ำแข็ง ต้องสั่งเท่าไหร่</li>
+          <li><b>จัดกะพนักงาน</b> (ทุกสัปดาห์): คืนไหนต้องใช้คนกี่คน</li>
+          <li><b>เมนูและราคา</b> (ทุกเดือน): เมนูไหนขายดีและกำไรดี เมนูไหนควรตัด</li>
+          <li><b>กิจกรรม</b> (ทุกเดือน): ดนตรีสดหรือเปิดบอลคุ้มค่าหรือไม่</li>
+          <li><b>รับจองโต๊ะ</b> (ทุกวัน): เปิดจองกี่โต๊ะ เก็บไว้ให้ walk-in กี่โต๊ะ</li>
+        </ul>
+        <p class="muted">Domain knowledge: โปรลด แจก หรือแถมเครื่องดื่มแอลกอฮอล์อาจผิด พ.ร.บ.ควบคุมเครื่องดื่มแอลกอฮอล์ พ.ศ. 2551 ร้านจึงควรจัดโปรที่อาหารหรือกิจกรรมแทน</p>
+      </div>
+      <div class="card">
+        <div class="step">คำถามที่ 2</div>
+        <h2>ต้องใช้ข้อมูลอะไร</h2>
+        <ul>
+          <li>✅ <b>มีแล้ว:</b> ยอดขายรายบิลจาก POS, จำนวนโต๊ะและการจองจาก LINE OA, ตารางกะพนักงาน</li>
+          <li>⚠️ <b>มีบางส่วน:</b> สต็อกที่จดในสมุด (ควรย้ายมาเก็บใน Sheet), ต้นทุนต่อเมนูจากใบเสร็จ</li>
+          <li>❌ <b>ต้องเก็บเพิ่ม:</b> ตารางบอลและวันหยุด, สภาพอากาศ, รีวิวลูกค้าผ่าน QR บนโต๊ะ</li>
+        </ul>
+        <p class="muted">PDPA: ถ้าเก็บชื่อหรือเบอร์โทรลูกค้า ต้องขอความยินยอมก่อน</p>
+      </div>
+      <div class="card">
+        <div class="step">คำถามที่ 3</div>
+        <h2>ใครใช้ผล และนำเสนอแบบไหน</h2>
+        <ul>
+          <li><b>เจ้าของร้าน:</b> ดูตัวเลขสรุปและกราฟยอดขายรายวันทุกสัปดาห์</li>
+          <li><b>ผู้จัดการร้าน:</b> ดูกราฟลูกค้ารายชั่วโมงและตารางสต็อกที่บอกสถานะเป็นสี</li>
+          <li><b>บาร์เทนเดอร์ / ครัว:</b> ดูกราฟเมนูขายดีเพื่อเตรียมของ</li>
+          <li><b>แอดมินเพจ:</b> เทียบคืนที่มีกิจกรรมกับคืนปกติ</li>
+        </ul>
+        <p class="muted">Dashboard ควรเปิดบนมือถือได้ และทุกกราฟควรบอกว่าต้องทำอะไรต่อ</p>
+      </div>
+    </div>
+    <p class="muted">อ้างอิง: กิจกรรมโดยผู้สอน; แนวคิดจาก Ozdemir (2024) Principles of Data Science, 3rd ed. บทที่ 1 และ 3 · ข้อมูลทั้งหมดเป็นข้อมูลสมมติ</p>
+  </section>
+</div>
+
+<script>
+// ---- Mock data (ข้อมูลสมมติ) ----
+const daily = [
+  { day: 'จ.', customers: 35, sales: 8500, event: '' },
+  { day: 'อ.', customers: 32, sales: 7900, event: '' },
+  { day: 'พ.', customers: 52, sales: 12400, event: 'เปิดบอลนัดใหญ่' },
+  { day: 'พฤ.', customers: 41, sales: 10200, event: '' },
+  { day: 'ศ.', customers: 96, sales: 24800, event: 'ดนตรีสด' },
+  { day: 'ส.', customers: 118, sales: 31500, event: 'ดนตรีสด' },
+  { day: 'อา.', customers: 55, sales: 14300, event: '' }
+];
+const hourly = [
+  { hour: '17:00', weekday: 4, weekend: 8 }, { hour: '18:00', weekday: 6, weekend: 14 },
+  { hour: '19:00', weekday: 9, weekend: 22 }, { hour: '20:00', weekday: 11, weekend: 30 },
+  { hour: '21:00', weekday: 10, weekend: 28 }, { hour: '22:00', weekday: 7, weekend: 20 },
+  { hour: '23:00', weekday: 3, weekend: 9 }
+];
+const menu = [
+  { item: 'เบียร์สด (เหยือก)', category: 'เครื่องดื่ม', qty: 120, revenue: 38400, margin: 55 },
+  { item: 'ค็อกเทลประจำร้าน', category: 'เครื่องดื่ม', qty: 95, revenue: 17100, margin: 70 },
+  { item: 'วิสกี้ (ขวด)', category: 'เครื่องดื่ม', qty: 14, revenue: 16800, margin: 45 },
+  { item: 'เบียร์ขวด', category: 'เครื่องดื่ม', qty: 110, revenue: 9900, margin: 35 },
+  { item: 'ปีกไก่ทอด', category: 'อาหาร', qty: 60, revenue: 7740, margin: 60 },
+  { item: 'เฟรนช์ฟรายส์', category: 'อาหาร', qty: 85, revenue: 7565, margin: 72 },
+  { item: 'ยำรวมมิตร', category: 'อาหาร', qty: 30, revenue: 4170, margin: 58 },
+  { item: 'โซดา/มิกเซอร์', category: 'เครื่องดื่ม', qty: 160, revenue: 4000, margin: 65 }
+];
+const stock = [
+  { item: 'เบียร์สด', unit: 'ถัง 30 ลิตร', on_hand: 3, weekly_use: 6, reorder_point: 4 },
+  { item: 'วิสกี้', unit: 'ขวด', on_hand: 14, weekly_use: 10, reorder_point: 8 },
+  { item: 'โซดา', unit: 'ลัง', on_hand: 5, weekly_use: 8, reorder_point: 6 },
+  { item: 'มะนาว/สมุนไพร', unit: 'กก.', on_hand: 2, weekly_use: 6, reorder_point: 3 },
+  { item: 'น้ำแข็ง', unit: 'กระสอบ', on_hand: 12, weekly_use: 40, reorder_point: 10 }
+];
+
+// ---- Helpers ----
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (n) => n.toLocaleString('en-US');
+const baht = (n) => '฿' + fmt(n);
+const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
+const NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function newSvg(box, H, label) {
+  box.replaceChildren();
+  const W = box.clientWidth || 600;
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': label }, box);
+  return { svg, W };
+}
+function tooltip(box) {
+  const t = document.createElement('div');
+  t.className = 'tip';
+  box.appendChild(t);
+  return {
+    show(lines, x, y) {
+      t.replaceChildren(...lines.map((l) => { const d = document.createElement('div'); d.textContent = l; return d; }));
+      t.style.opacity = 1;
+      t.style.left = Math.max(0, Math.min(box.clientWidth - t.offsetWidth, x - t.offsetWidth / 2)) + 'px';
+      t.style.top = Math.max(0, y - t.offsetHeight - 10) + 'px';
+    },
+    hide() { t.style.opacity = 0; }
+  };
+}
+function hover(node, tip, lines, x, y) {
+  node.addEventListener('pointerenter', () => tip.show(lines, x, y));
+  node.addEventListener('pointermove', () => tip.show(lines, x, y));
+  node.addEventListener('pointerleave', () => tip.hide());
+}
+
+// ---- KPIs & takeaway ----
+const totalSales = sum(daily, (r) => r.sales);
+const totalCust = sum(daily, (r) => r.customers);
+const weekendSales = sum(daily.filter((r) => r.day === 'ศ.' || r.day === 'ส.'), (r) => r.sales);
+document.getElementById('k-sales').textContent = baht(totalSales);
+document.getElementById('k-cust').textContent = fmt(totalCust);
+document.getElementById('k-head').textContent = baht(Math.round(totalSales / totalCust));
+document.getElementById('k-reorder').textContent = stock.filter((r) => r.on_hand < r.reorder_point).length + ' รายการ';
+document.getElementById('t-share').textContent = (Math.round(weekendSales / totalSales * 1000) / 10) + '%';
+document.getElementById('t-peak').textContent = hourly.reduce((a, b) => (b.weekend > a.weekend ? b : a)).hour;
+
+// ---- Stock table ----
+const tbody = document.getElementById('stock');
+stock.forEach((r) => {
+  const tr = tbody.insertRow();
+  const st = r.on_hand < r.reorder_point ? ['● สั่งด่วน', 'bad']
+    : r.on_hand < r.weekly_use ? ['● ใกล้หมด', 'warn'] : ['● พอ', 'ok'];
+  [r.item, r.unit, r.on_hand, r.weekly_use, r.reorder_point].forEach((v, i) => {
+    const td = tr.insertCell(); td.textContent = v; if (i >= 2) td.className = 'num';
+  });
+  const sp = document.createElement('span'); sp.className = 'pill ' + st[1]; sp.textContent = st[0];
+  tr.insertCell().appendChild(sp);
+});
+
+// ---- Charts ----
+function drawDaily() {
+  const box = document.getElementById('daily');
+  const H = 260, m = { t: 24, b: 26, l: 4, r: 4 };
+  const { svg, W } = newSvg(box, H, 'กราฟแท่งยอดขายรายวัน ศุกร์และเสาร์สูงสุด');
+  const tip = tooltip(box);
+  const max = Math.max(...daily.map((r) => r.sales)) * 1.1;
+  const band = (W - m.l - m.r) / daily.length, bw = band * 0.72;
+  const y = (v) => H - m.b - (v / max) * (H - m.t - m.b);
+  svgEl('line', { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: css('--axis') }, svg);
+  daily.forEach((r, i) => {
+    const cx = m.l + band * i + band / 2;
+    const rect = svgEl('rect', { x: cx - bw / 2, y: y(r.sales), width: bw, height: y(0) - y(r.sales), rx: 3,
+      fill: r.event ? css('--c1') : css('--c0') }, svg);
+    hover(rect, tip, [r.day, 'ยอดขาย ' + baht(r.sales), 'ลูกค้า ' + r.customers + ' คน'].concat(r.event ? [r.event] : []), cx, y(r.sales));
+    svgEl('text', { x: cx, y: y(r.sales) - 6, 'text-anchor': 'middle', class: 'val' }, svg, (r.sales / 1000).toFixed(1) + 'K');
+    svgEl('text', { x: cx, y: H - 8, 'text-anchor': 'middle' }, svg, r.day);
+  });
+}
+
+function drawHourly() {
+  const box = document.getElementById('hourly');
+  const H = 260, m = { t: 24, b: 26, l: 30, r: 16 };
+  const { svg, W } = newSvg(box, H, 'กราฟเส้นลูกค้าในร้านรายชั่วโมง วันธรรมดาเทียบสุดสัปดาห์');
+  const tip = tooltip(box);
+  const top = Math.ceil(Math.max(...hourly.map((r) => Math.max(r.weekday, r.weekend))) / 10) * 10;
+  const x0 = m.l + 16, x1 = W - m.r - 16, step = (x1 - x0) / (hourly.length - 1);
+  const x = (i) => x0 + step * i;
+  const y = (v) => H - m.b - (v / top) * (H - m.t - m.b);
+  for (let v = 0; v <= top; v += 10) {
+    svgEl('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: css('--grid') }, svg);
+    svgEl('text', { x: m.l - 6, y: y(v), dy: '0.32em', 'text-anchor': 'end' }, svg, v);
+  }
+  const every = W < 420 ? 2 : 1;
+  hourly.forEach((r, i) => { if (i % every === 0) svgEl('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, svg, r.hour); });
+  [['weekday', '--c0'], ['weekend', '--c1']].forEach(([k, c]) => {
+    svgEl('path', { d: hourly.map((r, i) => (i ? 'L' : 'M') + x(i) + ',' + y(r[k])).join(''), fill: 'none', stroke: css(c), 'stroke-width': 2.5 }, svg);
+    hourly.forEach((r, i) => svgEl('circle', { cx: x(i), cy: y(r[k]), r: 3.5, fill: css(c) }, svg));
+  });
+  hourly.forEach((r, i) => {
+    svgEl('text', { x: x(i), y: y(r.weekend) - 9, 'text-anchor': 'middle', class: 'val' }, svg, r.weekend);
+    const hit = svgEl('rect', { x: x(i) - step / 2, y: m.t, width: step, height: H - m.t - m.b, fill: 'transparent' }, svg);
+    hover(hit, tip, [r.hour + ' น.', 'วันธรรมดา ' + r.weekday + ' คน', 'สุดสัปดาห์ ' + r.weekend + ' คน'], x(i), y(r.weekend));
+  });
+}
+
+function drawMenu() {
+  const box = document.getElementById('menu');
+  const rows = [...menu].sort((a, b) => b.revenue - a.revenue);
+  const rowH = 30, H = rows.length * rowH + 4;
+  const { svg, W } = newSvg(box, H, 'กราฟแท่งแนวนอนยอดขายรายเมนู เบียร์สดขายได้มากที่สุด');
+  const tip = tooltip(box);
+  const lab = (r) => baht(r.revenue) + ' · กำไร ' + r.margin + '%';
+  const measure = (s) => { const t = svgEl('text', {}, svg, s); const w = t.getComputedTextLength(); t.remove(); return w; };
+  const lw = Math.max(...rows.map((r) => measure(r.item)));
+  const vw = Math.max(...rows.map((r) => measure(lab(r))));
+  const xs = lw + 10, xe = Math.max(xs + 30, W - 6 - vw - 8);
+  const max = Math.max(...rows.map((r) => r.revenue));
+  const bh = rowH * 0.7;
+  rows.forEach((r, i) => {
+    const cy = 2 + rowH * i + rowH / 2, w = Math.max(1, (r.revenue / max) * (xe - xs));
+    svgEl('text', { x: xs - 8, y: cy, dy: '0.32em', 'text-anchor': 'end' }, svg, r.item);
+    const rect = svgEl('rect', { x: xs, y: cy - bh / 2, width: w, height: bh, rx: 3,
+      fill: r.category === 'อาหาร' ? css('--c2') : css('--c0') }, svg);
+    hover(rect, tip, [r.item, 'ขายได้ ' + fmt(r.qty) + ' รายการ', 'ยอดขาย ' + baht(r.revenue), 'กำไรขั้นต้น ' + r.margin + '%'], xs + w / 2, cy - bh / 2);
+    svgEl('text', { x: xs + w + 6, y: cy, dy: '0.32em', class: 'val' }, svg, lab(r));
+  });
+}
+
+function drawAll() { drawDaily(); drawHourly(); drawMenu(); }
+drawAll();
+document.fonts.ready.then(drawAll); // re-measure menu labels once Kanit has loaded
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });
+</script>
+</body>
+</html>
