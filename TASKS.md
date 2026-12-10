@@ -8,4 +8,5 @@ Status: `todo` → `doing` → `review` (PR open) → `done`
 | ID | Task | Status | Agent | Branch | Files / folders (locked) | Notes |
 |----|------|--------|-------|--------|--------------------------|-------|
 | T001 | Set up shared multi-agent template | done | claude | main (bootstrap) | AGENTS.md, TASKS.md, CLAUDE.md, GEMINI.md, .gitignore, README.md | initial setup |
-| T002 | Lecture summary template + Week 01 summary | review | claude | agent/claude/week01-summary | templates/, notes/Week-01/, AGENTS.md, README.md | exam-revision summary of docs/Week-01; PR #1 |
+| T002 | Lecture summary template + Week 01 summary | done | claude | agent/claude/week01-summary | templates/, notes/Week-01/, AGENTS.md, README.md | exam-revision summary of docs/Week-01; PR #1 |
+| T003 | Add lab/ folder + Week 01 lab notebook | done | claude | main (owner request) | lab/, AGENTS.md, README.md | |

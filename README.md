@@ -8,6 +8,7 @@
 |---|---|
 | `activity/Week-XX/` | กิจกรรมในห้องแต่ละสัปดาห์ |
 | `docs/Week-XX/` | สไลด์/เอกสารจากอาจารย์ (agent ห้ามแก้) |
+| `lab/Week-XX/` | Lab notebook รายสัปดาห์ |
 | `notes/Week-XX/` | สรุป lecture รายสัปดาห์ (อ่านสอบ) |
 | `templates/` | template กลาง เช่น `lecture-summary.md` |
 | `Mini-Project/` | Mini project ของวิชา |

@@ -38,6 +38,7 @@ One human owns this repo and merges every PR. Agents never merge.
 ```
 activity/Week-XX/     in-class activities, one folder per week (Week-01, Week-02, ...)
 docs/Week-XX/         lecture slides/PDFs from the instructor (read-only for agents)
+lab/Week-XX/          lab notebooks (WeekXX_Lab_<Topic>.ipynb) and their small outputs
 notes/Week-XX/        lecture summaries (WeekXX_Summary.md)
 templates/            shared templates every agent must use
 Mini-Project/         the course mini project
