@@ -38,6 +38,8 @@ One human owns this repo and merges every PR. Agents never merge.
 ```
 activity/Week-XX/     in-class activities, one folder per week (Week-01, Week-02, ...)
 docs/Week-XX/         lecture slides/PDFs from the instructor (read-only for agents)
+notes/Week-XX/        lecture summaries (WeekXX_Summary.md)
+templates/            shared templates every agent must use
 Mini-Project/         the course mini project
 data/raw/             original datasets — git-ignored, never committed
 data/processed/       small derived files (< 10 MB) may be committed
@@ -46,6 +48,9 @@ TASKS.md              task board / file locks shared by all agents
 
 - Week folders are always two digits: `Week-01`, not `Week-1` or `W-01`.
 - File names: `WeekXX_<Topic>.<ext>` — e.g. `Week02_EDA.ipynb`.
+- Lecture summaries: copy `templates/lecture-summary.md` to `notes/Week-XX/WeekXX_Summary.md`
+  and follow its sections. Write in Thai, keep technical terms in English, and state only
+  what the source material says. `notes/Week-01/Week01_Summary.md` is the reference example.
 
 ## Data and notebooks
 
